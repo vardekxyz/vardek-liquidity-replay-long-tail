@@ -1,0 +1,76 @@
+{
+ "id": "mog-sol-launch-no-removal",
+ "title": "Mog/SOL: no withdrawal in the launch window",
+ "summary": "Dec 2, 17:30–18:00 UTC. Two RPCs agreed on the pool’s first half-hour from creation. No successful LP withdrawal was found in that window.",
+ "pool": "9ru1j2ZdmpA9M8X2JAFV5WUgxwH4Dp9PYC922hkeZxfY",
+ "programKey": "dammV2",
+ "program": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+ "dexLabel": "Meteora DAMM v2",
+ "pair": {
+  "a": {
+   "mint": "So11111111111111111111111111111111111111112",
+   "symbol": "SOL",
+   "decimals": 9
+  },
+  "b": {
+   "mint": "9qikKux24n7i1FLPnweKkcJdrNstDcfzePZs4SsvWhi1",
+   "symbol": "Mog",
+   "decimals": 6
+  }
+ },
+ "priceToken": "base",
+ "priceSymbol": "Mog",
+ "interval": {
+  "timeframe": "minute",
+  "aggregate": 1
+ },
+ "window": {
+  "t0": 1796232600,
+  "t1": 1796234400
+ },
+ "context": {
+  "from": 1796232600,
+  "to": 1796237100
+ },
+ "scan": {
+  "verdict": "covered-no-removal",
+  "provider": "mainnet.helius-rpc.com",
+  "generatedAt": "2026-12-03T15:11:55.575Z",
+  "covered": true,
+  "reasons": [],
+  "signaturesInWindow": 5198,
+  "failedInWindow": 19,
+  "fetched": 5179,
+  "invokingProgram": 5179,
+  "instructionCounts": {
+   "swap2": 5352,
+   "swap": 451,
+   "initialize_customizable_pool": 1
+  },
+  "signaturePages": 9,
+  "lowerBoundary": {
+   "kind": "pool-creation",
+   "signature": "27p3mVarGk4yaYqKMaQr5K7tQe4Fk6mHSCx2WBTBqucRNRV5m1jLuRZQL3D9FLrubdKfNDW6iRPBKsScgCVfaWfN",
+   "slot": 476652942,
+   "blockTime": 1796232600
+  },
+  "crossCheck": {
+   "provider": "api.mainnet-beta.solana.com",
+   "ok": true,
+   "count": 5198,
+   "onlyFirst": 0,
+   "onlySecond": 0
+  },
+  "idl": {
+   "repo": "https://github.com/MeteoraAg/damm-v2-sdk",
+   "commit": "10e8ca3171e467265438bad0de234f5e487c962d",
+   "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+  },
+  "signatureSetSha256": "6d2c92291a4a731248ff687ea00d4b78346bb8a323edc380f69fe4bcf6efe7cf"
+ },
+ "removals": [],
+ "compare": {
+  "id": "mog-sol-liquidity-pulled",
+  "label": "same pool, the half-hour when the liquidity left"
+ }
+}

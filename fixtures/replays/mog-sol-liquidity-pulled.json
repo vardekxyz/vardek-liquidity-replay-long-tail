@@ -1,0 +1,99 @@
+{
+ "id": "mog-sol-liquidity-pulled",
+ "title": "Mog/SOL: withdrawal confirmed",
+ "summary": "Dec 2, 18:00–18:30 UTC. Price rose 69% across the window. At 18:26:57 UTC, a finalized transaction withdrew 237.69 SOL and about 416 million MOG.",
+ "pool": "9ru1j2ZdmpA9M8X2JAFV5WUgxwH4Dp9PYC922hkeZxfY",
+ "programKey": "dammV2",
+ "program": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+ "dexLabel": "Meteora DAMM v2",
+ "pair": {
+  "a": {
+   "mint": "So11111111111111111111111111111111111111112",
+   "symbol": "SOL",
+   "decimals": 9
+  },
+  "b": {
+   "mint": "9qikKux24n7i1FLPnweKkcJdrNstDcfzePZs4SsvWhi1",
+   "symbol": "Mog",
+   "decimals": 6
+  }
+ },
+ "priceToken": "base",
+ "priceSymbol": "Mog",
+ "interval": {
+  "timeframe": "minute",
+  "aggregate": 1
+ },
+ "window": {
+  "t0": 1796234400,
+  "t1": 1796236200
+ },
+ "context": {
+  "from": 1796232600,
+  "to": 1796237100
+ },
+ "scan": {
+  "verdict": "removal-found",
+  "provider": "mainnet.helius-rpc.com",
+  "generatedAt": "2026-12-03T15:09:13.382Z",
+  "covered": true,
+  "reasons": [],
+  "signaturesInWindow": 2495,
+  "failedInWindow": 0,
+  "fetched": 2495,
+  "invokingProgram": 2495,
+  "instructionCounts": {
+   "swap2": 3047,
+   "claim_position_fee": 1,
+   "remove_all_liquidity": 1,
+   "close_position": 1,
+   "swap": 26
+  },
+  "signaturePages": 3,
+  "lowerBoundary": {
+   "kind": "older-signature",
+   "signature": "2ZnGZQ8U5Qwzo4q7vuzEzVYoHYWHNLTwc7ApN6SkAtcTLzMiwDFgXfZTQ17fu8hwJZf15idUVEvYkmjM1LgZfJVu",
+   "slot": 476661309,
+   "blockTime": 1796234397
+  },
+  "crossCheck": {
+   "provider": "api.mainnet-beta.solana.com",
+   "ok": true,
+   "count": 2495,
+   "onlyFirst": 0,
+   "onlySecond": 0
+  },
+  "idl": {
+   "repo": "https://github.com/MeteoraAg/damm-v2-sdk",
+   "commit": "10e8ca3171e467265438bad0de234f5e487c962d",
+   "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+  },
+  "signatureSetSha256": "533a8b750dfc2e77e5ee2f2d071ffc5d319d1e60944f6290679f376315770732"
+ },
+ "removals": [
+  {
+   "signature": "2ir5c6nmwmGDS58uYyApCNyf2G3qqw5ywyk68J9ANBw6fmMbndJA8EH6HiRVwhijdrxXCq8dqogyMi7tuvLiXSvd",
+   "slot": 476668851,
+   "blockTime": 1796236017,
+   "instruction": "remove_all_liquidity",
+   "owner": "AyoZwcRWc8Khf6mAFUgPQ1x5TgLrzJjszciB9MmbvBmK",
+   "position": "3pKVpPVpRPQWfzm9U5vcVFkERmYuwAAcXa9T78W3cPv7",
+   "tokenAOut": "237691203429",
+   "tokenBOut": "416001938334082",
+   "tokenAReceived": "237691203429",
+   "tokenBReceived": "416001938334082",
+   "reserveAAfter": "3585",
+   "reserveBAfter": "896",
+   "checks": {
+    "eventDecoded": true,
+    "parentInstruction": true,
+    "poolAccount": true,
+    "vaultTransfers": true
+   }
+  }
+ ],
+ "compare": {
+  "id": "mog-sol-launch-no-removal",
+  "label": "same pool, the +240% launch half-hour with no LP removal"
+ }
+}

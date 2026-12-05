@@ -1,0 +1,86 @@
+{
+ "id": "egglon-sol-bounded-withdrawal",
+ "title": "Egglon/SOL: withdrawal verified, window incomplete",
+ "summary": "Nov 25, 17:44–17:55 UTC. A finalized withdrawal at 17:49:04 UTC transferred 329.12 SOL and about 850.74 million Egglon. The scan decoded one transaction; the rest of the window was not verified.",
+ "pool": "EZosAyUgwSwho9fpnJGr5FUycxhJPASKr8F6geWbpPhz",
+ "programKey": "dammV2",
+ "program": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+ "dexLabel": "Meteora DAMM v2",
+ "pair": {
+  "a": {
+   "mint": "So11111111111111111111111111111111111111112",
+   "symbol": "SOL",
+   "decimals": 9
+  },
+  "b": {
+   "mint": "CKdcvwaGpp5SzNeLWj4orQt2B9UB9ijeVTNbxzGz2dJR",
+   "symbol": "Egglon",
+   "decimals": 6
+  }
+ },
+ "priceToken": "base",
+ "priceSymbol": "Egglon",
+ "interval": {
+  "timeframe": "minute",
+  "aggregate": 1
+ },
+ "window": {
+  "t0": 1795628640,
+  "t1": 1795629300
+ },
+ "context": {
+  "from": 1795628640,
+  "to": 1795629300
+ },
+ "scan": {
+  "verdict": "removal-found",
+  "provider": "api.mainnet-beta.solana.com",
+  "generatedAt": "2026-12-05T06:36:36.145Z",
+  "covered": false,
+  "reasons": [
+   "boundary-not-crossed:history-exhausted",
+   "budget:transactions"
+  ],
+  "signaturesInWindow": 1288,
+  "failedInWindow": 20,
+  "fetched": 1,
+  "invokingProgram": 1,
+  "instructionCounts": {
+   "claim_position_fee": 1,
+   "remove_all_liquidity": 1,
+   "close_position": 1
+  },
+  "signaturePages": 3,
+  "lowerBoundary": null,
+  "crossCheck": null,
+  "idl": {
+   "repo": "https://github.com/MeteoraAg/damm-v2-sdk",
+   "commit": "10e8ca3171e467265438bad0de234f5e487c962d",
+   "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+  },
+  "signatureSetSha256": "33d53f4e373a8d1ecee760b07261b61b1ebcfff326259a2f9dc5e1d31b63683a"
+ },
+ "removals": [
+  {
+   "signature": "2ALszBGLTmUqxs3M9jNnCec6cyMm7sYXV7o2T4jJJ8wV9rJLay8JHhDLdkSHRbvuY3aNuau9NgymMsRyThF9XZtC",
+   "slot": 473835883,
+   "blockTime": 1795628944,
+   "instruction": "remove_all_liquidity",
+   "owner": "H7G4uNiud81YWmUPA6cEq88d6zjj2ZzYHAcbEJnt7ugF",
+   "position": "HGar5GVaVn2KHSCWv7QQSy8dhnXjHgszKUWG1qXaXfGc",
+   "tokenAOut": "329123909149",
+   "tokenBOut": "850743421542360",
+   "tokenAReceived": "329123909149",
+   "tokenBReceived": "850743421542360",
+   "reserveAAfter": "576",
+   "reserveBAfter": "162",
+   "checks": {
+    "eventDecoded": true,
+    "parentInstruction": true,
+    "poolAccount": true,
+    "vaultTransfers": true
+   }
+  }
+ ],
+ "compare": null
+}

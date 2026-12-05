@@ -1,0 +1,849 @@
+{
+ "generated_by": "scripts/pin-idls.mjs",
+ "programs": {
+  "dammV2": {
+   "address": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+   "idl_version": "0.2.5",
+   "source": {
+    "repo": "https://github.com/MeteoraAg/damm-v2-sdk",
+    "commit": "10e8ca3171e467265438bad0de234f5e487c962d",
+    "path": "src/idl/cp_amm.json",
+    "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+   },
+   "instructions": {
+    "add_liquidity": {
+     "discriminator": "b59d59438fb63448",
+     "accounts": [
+      "pool",
+      "position",
+      "token_a_account",
+      "token_b_account",
+      "token_a_vault",
+      "token_b_vault",
+      "token_a_mint",
+      "token_b_mint",
+      "position_nft_account",
+      "signer",
+      "token_a_program",
+      "token_b_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"AddLiquidityParameters\"}}"
+      ]
+     ]
+    },
+    "claim_position_fee": {
+     "discriminator": "b4269a118521a2d3",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "position",
+      "token_a_account",
+      "token_b_account",
+      "token_a_vault",
+      "token_b_vault",
+      "token_a_mint",
+      "token_b_mint",
+      "position_nft_account",
+      "signer",
+      "token_a_program",
+      "token_b_program",
+      "event_authority",
+      "program"
+     ],
+     "args": []
+    },
+    "claim_protocol_fee2": {
+     "discriminator": "ebc23645410aec70",
+     "accounts": [
+      "receiver_token_account",
+      "token_a_mint",
+      "token_b_mint",
+      "token_a_program",
+      "token_b_program",
+      "pool",
+      "token_a_vault",
+      "token_b_vault",
+      "pool_authority",
+      "signer"
+     ],
+     "args": [
+      [
+       "max_amount",
+       "u64"
+      ]
+     ]
+    },
+    "claim_reward": {
+     "discriminator": "955fb5f25e5a9ea2",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "position",
+      "reward_vault",
+      "reward_mint",
+      "user_token_account",
+      "position_nft_account",
+      "signer",
+      "token_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "reward_index",
+       "u8"
+      ],
+      [
+       "skip_reward",
+       "u8"
+      ]
+     ]
+    },
+    "close_config": {
+     "discriminator": "9109489d5f7d3d55",
+     "accounts": [
+      "config",
+      "operator",
+      "signer",
+      "rent_receiver",
+      "event_authority",
+      "program"
+     ],
+     "args": []
+    },
+    "close_operator_account": {
+     "discriminator": "ab09d54a7817031d",
+     "accounts": [
+      "operator",
+      "signer",
+      "rent_receiver",
+      "event_authority",
+      "program"
+     ],
+     "args": []
+    },
+    "close_position": {
+     "discriminator": "7b86510031446262",
+     "accounts": [
+      "position_nft_mint",
+      "position_nft_account",
+      "pool",
+      "position",
+      "pool_authority",
+      "rent_receiver",
+      "owner",
+      "token_program",
+      "event_authority",
+      "program"
+     ],
+     "args": []
+    },
+    "close_token_badge": {
+     "discriminator": "6c92566eb3fe0a68",
+     "accounts": [
+      "token_badge",
+      "operator",
+      "signer",
+      "rent_receiver",
+      "event_authority",
+      "program"
+     ],
+     "args": []
+    },
+    "create_config": {
+     "discriminator": "c9cff3724b6f2fbd",
+     "accounts": [
+      "config",
+      "operator",
+      "signer",
+      "payer",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "index",
+       "u64"
+      ],
+      [
+       "config_parameters",
+       "{\"defined\":{\"name\":\"StaticConfigParameters\"}}"
+      ]
+     ]
+    },
+    "create_dynamic_config": {
+     "discriminator": "51fb7a4e4239d052",
+     "accounts": [
+      "config",
+      "operator",
+      "signer",
+      "payer",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "index",
+       "u64"
+      ],
+      [
+       "config_parameters",
+       "{\"defined\":{\"name\":\"DynamicConfigParameters\"}}"
+      ]
+     ]
+    },
+    "create_operator_account": {
+     "discriminator": "dd40f695f099e5a3",
+     "accounts": [
+      "operator",
+      "whitelisted_address",
+      "signer",
+      "payer",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "permission",
+       "u128"
+      ]
+     ]
+    },
+    "create_position": {
+     "discriminator": "30d7c59960cbb485",
+     "accounts": [
+      "owner",
+      "position_nft_mint",
+      "position_nft_account",
+      "pool",
+      "position",
+      "pool_authority",
+      "payer",
+      "token_program",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": []
+    },
+    "create_token_badge": {
+     "discriminator": "58ce005b3caf9776",
+     "accounts": [
+      "token_badge",
+      "token_mint",
+      "operator",
+      "signer",
+      "payer",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": []
+    },
+    "dummy_ix": {
+     "discriminator": "ea5fb0b9072a239f",
+     "accounts": [
+      "pod_aligned_fee_time_scheduler",
+      "pod_aligned_fee_rate_limiter",
+      "pod_aligned_fee_market_cap_scheduler"
+     ],
+     "args": [
+      [
+       "_ixs",
+       "{\"defined\":{\"name\":\"DummyParams\"}}"
+      ]
+     ]
+    },
+    "fix_config_fee_params": {
+     "discriminator": "261ed851fab1f3fe",
+     "accounts": [
+      "config",
+      "operator",
+      "signer"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"BaseFeeParameters\"}}"
+      ]
+     ]
+    },
+    "fix_pool_fee_params": {
+     "discriminator": "846251c42c3a78c1",
+     "accounts": [
+      "pool",
+      "operator",
+      "signer"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"BaseFeeParameters\"}}"
+      ]
+     ]
+    },
+    "fix_pool_layout_version": {
+     "discriminator": "a69e452351a7c8d7",
+     "accounts": [
+      "pool",
+      "operator",
+      "signer"
+     ],
+     "args": []
+    },
+    "fund_reward": {
+     "discriminator": "bc32f9a55d97263f",
+     "accounts": [
+      "pool",
+      "reward_vault",
+      "reward_mint",
+      "funder_token_account",
+      "funder",
+      "token_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "reward_index",
+       "u8"
+      ],
+      [
+       "amount",
+       "u64"
+      ],
+      [
+       "carry_forward",
+       "bool"
+      ]
+     ]
+    },
+    "initialize_customizable_pool": {
+     "discriminator": "14a1f118bdddb402",
+     "accounts": [
+      "creator",
+      "position_nft_mint",
+      "position_nft_account",
+      "payer",
+      "pool_authority",
+      "pool",
+      "position",
+      "token_a_mint",
+      "token_b_mint",
+      "token_a_vault",
+      "token_b_vault",
+      "payer_token_a",
+      "payer_token_b",
+      "token_a_program",
+      "token_b_program",
+      "token_2022_program",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"InitializeCustomizablePoolParameters\"}}"
+      ]
+     ]
+    },
+    "initialize_pool": {
+     "discriminator": "5fb40aac54aee828",
+     "accounts": [
+      "creator",
+      "position_nft_mint",
+      "position_nft_account",
+      "payer",
+      "config",
+      "pool_authority",
+      "pool",
+      "position",
+      "token_a_mint",
+      "token_b_mint",
+      "token_a_vault",
+      "token_b_vault",
+      "payer_token_a",
+      "payer_token_b",
+      "token_a_program",
+      "token_b_program",
+      "token_2022_program",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"InitializePoolParameters\"}}"
+      ]
+     ]
+    },
+    "initialize_pool_with_dynamic_config": {
+     "discriminator": "955248c5fdfc440f",
+     "accounts": [
+      "creator",
+      "position_nft_mint",
+      "position_nft_account",
+      "payer",
+      "pool_creator_authority",
+      "config",
+      "pool_authority",
+      "pool",
+      "position",
+      "token_a_mint",
+      "token_b_mint",
+      "token_a_vault",
+      "token_b_vault",
+      "payer_token_a",
+      "payer_token_b",
+      "token_a_program",
+      "token_b_program",
+      "token_2022_program",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"InitializeCustomizablePoolParameters\"}}"
+      ]
+     ]
+    },
+    "initialize_reward": {
+     "discriminator": "5f87c0c4f281e644",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "reward_vault",
+      "reward_mint",
+      "signer",
+      "payer",
+      "token_program",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "reward_index",
+       "u8"
+      ],
+      [
+       "reward_duration",
+       "u64"
+      ],
+      [
+       "funder",
+       "pubkey"
+      ]
+     ]
+    },
+    "lock_inner_position": {
+     "discriminator": "481331cc127a175a",
+     "accounts": [
+      "pool",
+      "position",
+      "position_nft_account",
+      "signer",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"VestingParameters\"}}"
+      ]
+     ]
+    },
+    "lock_position": {
+     "discriminator": "e33e02fcf70aabb9",
+     "accounts": [
+      "pool",
+      "position",
+      "vesting",
+      "position_nft_account",
+      "signer",
+      "payer",
+      "system_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"VestingParameters\"}}"
+      ]
+     ]
+    },
+    "permanent_lock_position": {
+     "discriminator": "a5b07d06e7abbad5",
+     "accounts": [
+      "pool",
+      "position",
+      "position_nft_account",
+      "signer",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "permanent_lock_liquidity",
+       "u128"
+      ]
+     ]
+    },
+    "refresh_vesting": {
+     "discriminator": "095ed80e74ccf700",
+     "accounts": [
+      "pool",
+      "position",
+      "position_nft_account",
+      "owner"
+     ],
+     "args": []
+    },
+    "remove_all_liquidity": {
+     "discriminator": "0a333d2370691855",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "position",
+      "token_a_account",
+      "token_b_account",
+      "token_a_vault",
+      "token_b_vault",
+      "token_a_mint",
+      "token_b_mint",
+      "position_nft_account",
+      "signer",
+      "token_a_program",
+      "token_b_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "token_a_amount_threshold",
+       "u64"
+      ],
+      [
+       "token_b_amount_threshold",
+       "u64"
+      ]
+     ]
+    },
+    "remove_liquidity": {
+     "discriminator": "5055d14818ceb16c",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "position",
+      "token_a_account",
+      "token_b_account",
+      "token_a_vault",
+      "token_b_vault",
+      "token_a_mint",
+      "token_b_mint",
+      "position_nft_account",
+      "signer",
+      "token_a_program",
+      "token_b_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"RemoveLiquidityParameters\"}}"
+      ]
+     ]
+    },
+    "set_pool_status": {
+     "discriminator": "705787df53cc8435",
+     "accounts": [
+      "pool",
+      "operator",
+      "signer",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "status",
+       "u8"
+      ]
+     ]
+    },
+    "split_position": {
+     "discriminator": "acf1dd8aa11dfd2a",
+     "accounts": [
+      "pool",
+      "first_position",
+      "first_position_nft_account",
+      "second_position",
+      "second_position_nft_account",
+      "first_owner",
+      "second_owner",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"SplitPositionParameters\"}}"
+      ]
+     ]
+    },
+    "split_position2": {
+     "discriminator": "dd93e4cf8cd41177",
+     "accounts": [
+      "pool",
+      "first_position",
+      "first_position_nft_account",
+      "second_position",
+      "second_position_nft_account",
+      "first_owner",
+      "second_owner",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "numerator",
+       "u32"
+      ]
+     ]
+    },
+    "swap": {
+     "discriminator": "f8c69e91e17587c8",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "input_token_account",
+      "output_token_account",
+      "token_a_vault",
+      "token_b_vault",
+      "token_a_mint",
+      "token_b_mint",
+      "payer",
+      "token_a_program",
+      "token_b_program",
+      "referral_token_account",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "_params",
+       "{\"defined\":{\"name\":\"SwapParameters\"}}"
+      ]
+     ]
+    },
+    "swap2": {
+     "discriminator": "414b3f4ceb5b5b88",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "input_token_account",
+      "output_token_account",
+      "token_a_vault",
+      "token_b_vault",
+      "token_a_mint",
+      "token_b_mint",
+      "payer",
+      "token_a_program",
+      "token_b_program",
+      "referral_token_account",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "_params",
+       "{\"defined\":{\"name\":\"SwapParameters2\"}}"
+      ]
+     ]
+    },
+    "update_delegate_permission": {
+     "discriminator": "afa5384000fb592f",
+     "accounts": [
+      "position",
+      "position_nft_account",
+      "owner",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "permission",
+       "u32"
+      ]
+     ]
+    },
+    "update_pool_fees": {
+     "discriminator": "76d9cbb33c084659",
+     "accounts": [
+      "pool",
+      "operator",
+      "signer",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "params",
+       "{\"defined\":{\"name\":\"UpdatePoolFeesParameters\"}}"
+      ]
+     ]
+    },
+    "update_reward_duration": {
+     "discriminator": "8aaec4a9d5ebfe6b",
+     "accounts": [
+      "pool",
+      "signer",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "reward_index",
+       "u8"
+      ],
+      [
+       "new_duration",
+       "u64"
+      ]
+     ]
+    },
+    "update_reward_funder": {
+     "discriminator": "d31c3020d7a02317",
+     "accounts": [
+      "pool",
+      "signer",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "reward_index",
+       "u8"
+      ],
+      [
+       "new_funder",
+       "pubkey"
+      ]
+     ]
+    },
+    "withdraw_dead_liquidity_reward": {
+     "discriminator": "7963e05bb20e1684",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "reward_vault",
+      "reward_mint",
+      "funder_token_account",
+      "funder",
+      "token_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "reward_index",
+       "u8"
+      ]
+     ]
+    },
+    "withdraw_ineligible_reward": {
+     "discriminator": "94ce2ac3f7316708",
+     "accounts": [
+      "pool_authority",
+      "pool",
+      "reward_vault",
+      "reward_mint",
+      "funder_token_account",
+      "funder",
+      "token_program",
+      "event_authority",
+      "program"
+     ],
+     "args": [
+      [
+       "reward_index",
+       "u8"
+      ]
+     ]
+    }
+   },
+   "events": {
+    "EvtLiquidityChange": {
+     "discriminator": "c5ab4e7fe0d3570d",
+     "fields": [
+      [
+       "pool",
+       "pubkey"
+      ],
+      [
+       "position",
+       "pubkey"
+      ],
+      [
+       "owner",
+       "pubkey"
+      ],
+      [
+       "token_a_amount",
+       "u64"
+      ],
+      [
+       "token_b_amount",
+       "u64"
+      ],
+      [
+       "transfer_fee_included_token_a_amount",
+       "u64"
+      ],
+      [
+       "transfer_fee_included_token_b_amount",
+       "u64"
+      ],
+      [
+       "reserve_a_amount",
+       "u64"
+      ],
+      [
+       "reserve_b_amount",
+       "u64"
+      ],
+      [
+       "liquidity_delta",
+       "u128"
+      ],
+      [
+       "token_a_amount_threshold",
+       "u64"
+      ],
+      [
+       "token_b_amount_threshold",
+       "u64"
+      ],
+      [
+       "change_type",
+       "u8"
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

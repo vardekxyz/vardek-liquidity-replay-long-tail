@@ -1,0 +1,95 @@
+{
+ "id": "meteora-sol-usdc-dec2-removal",
+ "title": "SOL/USDC on Meteora: a one-dollar LP exit on a flat morning",
+ "summary": "Dec 2, 06:00\u201308:00 UTC. A blue-chip pool for contrast: one confirmed remove_all_liquidity at 06:41 worth about a dollar, while SOL moved less than 1%.",
+ "pool": "8Pm2kZpnxD3hoMmt4bjStX2Pw2Z9abpbHzZxMPqxPmie",
+ "programKey": "dammV2",
+ "program": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+ "dexLabel": "Meteora DAMM v2",
+ "pair": {
+  "a": {
+   "mint": "So11111111111111111111111111111111111111112",
+   "symbol": "SOL",
+   "decimals": 9
+  },
+  "b": {
+   "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "symbol": "USDC",
+   "decimals": 6
+  }
+ },
+ "priceToken": "base",
+ "priceSymbol": "SOL",
+ "interval": {
+  "timeframe": "minute",
+  "aggregate": 5
+ },
+ "window": {
+  "t0": 1796191200,
+  "t1": 1796198400
+ },
+ "context": {
+  "from": 1796184000,
+  "to": 1796205600
+ },
+ "scan": {
+  "verdict": "removal-found",
+  "provider": "mainnet.helius-rpc.com",
+  "generatedAt": "2026-12-03T14:02:44.314Z",
+  "covered": true,
+  "reasons": [],
+  "signaturesInWindow": 10285,
+  "failedInWindow": 2887,
+  "fetched": 7398,
+  "invokingProgram": 842,
+  "instructionCounts": {
+   "swap": 562,
+   "swap2": 315,
+   "claim_position_fee": 2,
+   "remove_all_liquidity": 1,
+   "close_position": 1
+  },
+  "signaturePages": 11,
+  "lowerBoundary": {
+   "signature": "44QVPXSgw1kYd4jJQruP2AppvoWNQYuKrx5NYUN4j39B67FPCfFkatNtttb5aaXAvWx18voBWRi9Go21jHnEduUF",
+   "slot": 476459749,
+   "blockTime": 1796191194
+  },
+  "crossCheck": {
+   "provider": "api.mainnet-beta.solana.com",
+   "ok": true,
+   "count": 10285,
+   "onlyFirst": 0,
+   "onlySecond": 0
+  },
+  "idl": {
+   "repo": "https://github.com/MeteoraAg/damm-v2-sdk",
+   "commit": "10e8ca3171e467265438bad0de234f5e487c962d",
+   "sha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+  },
+  "signatureSetSha256": "3e216862ab3b4a1198260be3155fc4c155a46abbc1943a03f49ddf7936a859df"
+ },
+ "removals": [
+  {
+   "signature": "44rm72AXdvpF96cGa9q3HwwsgQuCiZAjbRgBurD2vKjz7xgtDDVFJuibsfrckYeSKo2ZaFHrzxFPandE92A445Nh",
+   "slot": 476471360,
+   "blockTime": 1796193681,
+   "instruction": "remove_all_liquidity",
+   "owner": "GN6JaGgMsQgLBaQ9EeFrWMBV3tZ2eHZ4ioABF5SQ1wi9",
+   "position": "AiMvjQ6VpZgEMCWGBRx7d1wnLpV8K29oubaJVitwi26N",
+   "tokenAOut": "21432054",
+   "tokenBOut": "40411",
+   "tokenAReceived": "21432054",
+   "tokenBReceived": "40411",
+   "reserveAAfter": "15222907956236",
+   "reserveBAfter": "28705067646",
+   "checks": {
+    "eventDecoded": true,
+    "parentInstruction": true,
+    "poolAccount": true,
+    "vaultTransfers": true
+   }
+  }
+ ],
+ "compare": null
+}
