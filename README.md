@@ -135,3 +135,7 @@ revisions, not the exact starting revision of the two adapted modules.
 - "Covered" relies on the address index and the stated scan checks. Where used, agreement with a second provider is corroboration, not proof of ledger completeness.
 - Removals through programs that never touch the pool's vaults cannot exist by construction, but liquidity moved
   by other means (e.g. transferring a position NFT) is not a withdrawal and is not shown.
+
+## License
+
+Original Vardek Liquidity Replay contributions are licensed under the [MIT License](LICENSE). The [Meteora upstream MIT notice](third-party/METEORA-LICENSE.txt) applies to the material credited to Meteora above.
