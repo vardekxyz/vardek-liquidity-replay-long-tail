@@ -1,0 +1,386 @@
+name: Replay coverage
+on:
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      NODE_IMAGE: docker.io/library/node@sha256:3f85f6ebae3420802287ac84c5d8f12390b5b594d1348c23940151ea59a2e3e6
+      PW_IMAGE: mcr.microsoft.com/playwright@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e
+    steps:
+      - name: Materialize reviewed source only at the integration SHA
+        shell: bash
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          cat > "$RUNNER_TEMP/gitdata.py" <<'HELPER'
+          import base64, hashlib, json, os, re, urllib.request
+          from pathlib import Path
+
+          reason = "Unreviewed or incomplete source projection"
+          def require(ok):
+              if not ok:
+                  raise SystemExit(reason)
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  raise SystemExit("Unexpected API redirect")
+
+          api = urllib.request.build_opener(NoRedirect)
+          def get(kind, sha):
+              require(re.fullmatch("[0-9a-f]{40}", sha))
+              headers = {"Accept":"application/vnd.github+json"}
+              if "READ_TOKEN" in os.environ:
+                  headers["Authorization"] = "Bearer " + os.environ["READ_TOKEN"]
+              req = urllib.request.Request(f"https://api.github.com/repos/{repo}/git/{kind}/{sha}",
+                                           headers=headers)
+              with api.open(req, timeout=10) as r:
+                  data = json.loads(r.read(1024 * 1024))
+              require(data["sha"] == sha)
+              return data
+
+          def tree(sha):
+              data = get("trees", sha)
+              require(data["truncated"] is False)
+              entries = {e["path"]:e for e in data["tree"]}
+              require(len(entries) == len(data["tree"]))
+              return entries
+
+          def subtree(entries, name, pin):
+              e = entries[name]
+              require(e["type"] == "tree" and e["mode"] == "040000" and e["sha"] == pin)
+              return tree(pin)
+
+          def read_blob(e):
+              require(e["type"] == "blob" and e["mode"] == "100644")
+              require(0 < e["size"] <= 512 * 1024)
+              data = get("blobs", e["sha"])
+              require(data["encoding"] == "base64")
+              raw = base64.b64decode("".join(data["content"].split()), validate=True)
+              require(len(raw) == e["size"])
+              require(hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest() == e["sha"])
+              return raw
+
+          def save(path, raw):
+              path.parent.mkdir(parents=True, exist_ok=True)
+              with path.open("xb") as f:
+                  f.write(raw)
+          HELPER
+          { cat "$RUNNER_TEMP/gitdata.py"
+            cat <<'PY'
+          repo = os.environ["GITHUB_REPOSITORY"]
+          require(repo == "vardekxyz/vardek-liquidity-replay-long-tail")
+          commit = get("commits", os.environ["GITHUB_SHA"])
+          root = tree(commit["tree"]["sha"])
+          lib = subtree(root, "lib", "2b0db671f6547ec1fead8bf5c8ec21b28138b2af")
+          tests = subtree(root, "test", "e800443ce7d0310283669df2cfd70fab71c8e52c")
+          solana = tree(lib["solana"]["sha"])
+          allow = {
+              "test": (tests, [s + ".test.mjs" for s in
+                               ("candles", "conclusion", "format", "live-market",
+                                "replay-link", "solana-core")]),
+              "lib": (lib, ["candles.mjs", "conclusion.mjs", "format.mjs",
+                            "live-market.mjs", "replay-link.mjs"]),
+              "lib/solana": (solana, ["base58.mjs", "coverage.mjs", "lp-events.mjs",
+                                      "normalize.mjs", "rpc.mjs", "program-tables.json"]),
+          }
+          os.umask(0o022)
+          dest = Path(os.environ["RUNNER_TEMP"]) / "synthetic-source"
+          dest.mkdir()
+          for folder, (entries, names) in allow.items():
+              for name in names:
+                  save(dest / folder / name, read_blob(entries[name]))
+          print("Prepared 17 reviewed source files at", commit["sha"])
+          PY
+          } | python3 -I -S -B -
+
+      - name: Prepare pinned public Node runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$NODE_IMAGE"
+          test "$(docker image inspect --format '{{.Id}}' "$NODE_IMAGE")" = sha256:baccf1d445c2dd8833d26b0ae08d33f408594838fbb2d84c9383063bef3b5405
+
+      - name: Verify 41 synthetic unit identities offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="replay-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cleanup() {
+            status=$?
+            trap - EXIT
+            ids=$(docker ps -aq --filter "name=^/${name}$") || exit 1
+            if [[ -n "$ids" ]]; then
+              docker rm -f "$name" >/dev/null
+            fi
+            exit "$status"
+          }
+          trap cleanup EXIT
+          timeout -k 5s 90s docker run --rm --init --name "$name" --pull=never \
+            --network=none --read-only --user 10001:10001 --cap-drop=ALL \
+            --security-opt=no-new-privileges --pids-limit=96 --cpus=2 \
+            --memory=512m --memory-swap=512m --log-driver=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m \
+            --mount "type=bind,src=$RUNNER_TEMP/synthetic-source,dst=/src,readonly" \
+            --workdir /src --entrypoint /usr/bin/env "$NODE_IMAGE" \
+            -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp TZ=UTC \
+            /bin/sh -eu -c 'test "$(node -v)" = v22.24.0
+              exec node --test --test-reporter=tap --test-concurrency=1 test/*.test.mjs' |
+          python3 -I -S -B -c '
+          import hashlib, re, sys
+          tap = sys.stdin.buffer.read(131073)
+          if len(tap) > 131072:
+              sys.exit("Unexpectedly large TAP report")
+          names = re.findall(rb"^ok [0-9]+ - (.+)$", tap, re.M)
+          digest = hashlib.sha256(b"".join(n+b"\n" for n in sorted(names))).hexdigest()
+          if len(set(names)) != 41 or digest != "932cdf4965d030253a36874c749d56d1ee20ed0a74771f136bcac17b34f1bf51":
+              sys.exit("Unexpected synthetic test identities or failures")
+          for key, count in (("tests",41), ("pass",41), ("fail",0), ("skipped",0),
+                             ("cancelled",0), ("todo",0)):
+              if re.findall(rb"^# "+key.encode()+rb" ([0-9]+)$", tap, re.M) != [str(count).encode()]:
+                  sys.exit("Invalid TAP total for " + key)
+          print("41 synthetic tests passed without skips")
+          '
+
+      - name: Project exact application and test sources without data
+        shell: bash
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          { cat "$RUNNER_TEMP/gitdata.py"
+            cat <<'PY'
+          repo = os.environ["GITHUB_REPOSITORY"]
+          require(repo == "vardekxyz/vardek-liquidity-replay-long-tail")
+          pins = {
+              "app": "9c0c2ef72a5ff63b6bcc4767173fa065af7c5beb",
+              "components": "bb46b337931e51e9b244a0fd686755862e82ceb3",
+              "lib": "2b0db671f6547ec1fead8bf5c8ec21b28138b2af",
+              "third-party": "307337db6c120dd01ce1ffd0e8b2fed07c47b078",
+              "e2e": "caa0e958975d866f06e836f9ed5864f644dbd115",
+              "test": "e800443ce7d0310283669df2cfd70fab71c8e52c",
+              "playwright.config.ts": "d0c95aca750283a161757eb93f301b7622245987",
+              "tsconfig.json": "273d68afcb9bdfbab98685249ab13cf8106435bb",
+              "next.config.ts": "01190d4282785fb930aeb144da790bae80c067b3",
+              "postcss.config.mjs": "d1840a7c4eb3970eff4768a48fac2207d1d8c8a4",
+              "package.json": "a380d4c96e780b44efe44e4f7c28881634f80068",
+              "pnpm-lock.yaml": "f41b5969189dfc66786e0582611bacf39c0e9f87"
+          }
+          root = tree(get("commits", os.environ["GITHUB_SHA"])["tree"]["sha"])
+          require(root["fixtures"]["sha"] == "749e4b293f62fb0b7116a1d340c658b2f027555b")
+          for name, pin in pins.items():
+              require(root[name]["sha"] == pin)
+          temp = Path(os.environ["RUNNER_TEMP"])
+          dest = temp / "full-source"
+          dest.mkdir()
+          fast = temp / "synthetic-source"
+
+          def materialize(path, entry):
+              if entry["type"] == "tree":
+                  require(entry["mode"] == "040000")
+                  for name, child in tree(entry["sha"]).items():
+                      require(name not in (".","..") and "/" not in name)
+                      materialize(path / name, child)
+              else:
+                  prior = fast / path
+                  if prior.is_file():
+                      raw = prior.read_bytes()
+                      require(hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest() == entry["sha"])
+                  else:
+                      raw = read_blob(entry)
+                  save(dest / path, raw)
+
+          for name in pins:
+              materialize(Path(name), root[name])
+          guest_entry = tree(root["ci"]["sha"])["full.sh"]
+          require(guest_entry["sha"] == "c09152b92d9043b999bb976ed90baa1d815045fc")
+          guest = read_blob(guest_entry)
+          require(hashlib.sha256(guest).hexdigest() == "619a4fd09f01df90288e6c5768f810079a74ab6b80f9dd8cd26d1c7262ace563")
+          save(dest / "ci/full.sh", guest)
+          PY
+          } | python3 -I -S -B -
+
+      - name: Prepare verified public dependencies without fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$PW_IMAGE"
+          test "$(docker image inspect --format '{{.Id}}' "$PW_IMAGE")" = sha256:ea9839df5edff4a638613428d88861363c2c84ee754423040ee89053b899c569
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools/bin" "$tools/prep"
+          docker run --network=none --rm --pull=never --read-only --user 10001:10001 \
+            --entrypoint /bin/cat "$NODE_IMAGE" /usr/local/bin/node > "$tools/bin/node"
+          chmod 755 "$tools/bin/node"
+          cp "$RUNNER_TEMP/full-source/"{package.json,pnpm-lock.yaml} "$tools/prep/"
+          curl --disable --proto '=https' --max-filesize 33554432 --fail --silent --show-error \
+            --max-time 60 https://registry.npmjs.org/pnpm/-/pnpm-10.34.10.tgz -o "$tools/pnpm.tgz"
+          test "$(openssl dgst -sha512 -binary "$tools/pnpm.tgz" | openssl base64 -A)" = '0/VP2B0ZRYbSINWus5ieYnqjzQrYomFiuuKkpuCkF41emQVtjTP2MDSwYz2pQsf1n4Q7q6Nxapg3qCbJqqAeSg=='
+          # This container gets only the reviewed manifests and public tools.
+          docker run --rm --init --pull=never --read-only --user "$(id -u):$(id -g)" \
+            --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=2g \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m --workdir /tools/prep \
+            --mount "type=bind,src=$tools,dst=/tools" --entrypoint /usr/bin/env "$NODE_IMAGE" \
+            -i PATH=/tools/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp CI=1 \
+            PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 /bin/sh -eu -c '
+              tar -xzf /tools/pnpm.tgz -C /tools --no-same-owner
+              chmod 755 /tools/package/bin/pnpm.cjs
+            ln -s ../package/bin/pnpm.cjs /tools/bin/pnpm
+              test "$(pnpm --version)" = 10.34.10
+              pnpm install --frozen-lockfile --ignore-scripts --store-dir /tools/store
+            '
+
+      - name: Screen public inputs and run the full offline gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(stat -f -c %T /dev/shm)" = tmpfs
+          name="replay-full-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          SEALED="$(mktemp -d /dev/shm/replay.XXXXXXXX)"
+          export SEALED
+          test -d "$SEALED"
+          cleanup() {
+            result=$?
+            trap - EXIT INT TERM
+            if ids=$(docker ps -aq --filter "name=^/${name}$"); then
+              if [[ -n "$ids" ]]; then
+                docker rm -f "$name" >/dev/null || result=1
+              fi
+            else
+              result=1
+            fi
+            rm -rf -- "$SEALED" || result=1
+            test ! -e "$SEALED" || result=1
+            exit "$result"
+          }
+          trap cleanup EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          { cat "$RUNNER_TEMP/gitdata.py"
+            cat <<'PY'
+          # Anonymous access to the pinned public snapshot only. Never resolve a fixture in the event repo.
+          repo = "vardekxyz/vardek-liquidity-replay-long-tail"
+          snapshot = "1115d1fbc358555ebe2ef470c3ee5366a151c06a"
+          expected = {
+              "raw": {
+                  "f38e690a3e673e9284abc5dc538c956055ddd133": 13327,
+                  "07b1770a4cdae7a30ca3e4ad3256009134641dca": 13325,
+                  "067419eff802639a2c417778c3e28bdeea30187e": 14699
+              },
+              "replays": {
+                  "2574c7fee1ee0e60875057a017bab9ea6f8a3164": 2467,
+                  "0045fb9dc2728f2c338e58a1eec8b3215f242b36": 2661,
+                  "e228b412ec27b01889a0d1f823416124a077e8a6": 2060,
+                  "96684a1a6b4d587bdfcc84fc292d7197a58a2928": 2759
+              }
+          }
+          def unique(pairs):
+              require(len(pairs) == len(dict(pairs)))
+              return dict(pairs)
+
+          def screen(value):
+              if isinstance(value, dict):
+                  for k, v in value.items():
+                      field = re.sub("[^a-z0-9]", "", k.lower())
+                      require(field not in {"authorization","cookie","password","secret","apikey",
+                          "privatekey","signingkey","mnemonic","seedphrase","accesstoken","endpoint",
+                          "headers","rpcurl","email","phone","restrictions","confidential",
+                          "license","redistribution","ohlcv","candles"})
+                      screen(k)
+                      screen(v)
+              elif isinstance(value, list):
+                  for v in value:
+                      screen(v)
+              elif isinstance(value, str):
+                  require(not re.search(
+                      r"(?i)private[ _-]?key|api[ _-]?key\s*[:=]|bearer\s+|gh[pousr]_|github_pat_|"
+                      r"-----BEGIN |[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|"
+                      r"confidential|restricted use|do not (?:share|distribute)|no redistribution|"
+                      r"internal use only|non[- ]commercial|all rights reserved", value))
+                  if "://" in value:
+                      require(re.fullmatch(r"https://github\.com/MeteoraAg/damm-v2-sdk/?", value))
+
+          def collect():
+              require("READ_TOKEN" not in os.environ)
+              commit = get("commits", snapshot)
+              require(commit["tree"]["sha"] == "2bbbce59265301c997b4fb563609e372d01c9781")
+              root = tree(commit["tree"]["sha"])
+              f = subtree(root, "fixtures", "749e4b293f62fb0b7116a1d340c658b2f027555b")
+              require(set(f) == {"raw","replays"})
+              plan = []
+              for group, pin in (("raw","f463aed201bbde9862391dc00921ebf0bd6f3543"),
+                                 ("replays","e3c644cf49f799f471b79f49cf9994f9a791a4e0")):
+                  items = subtree(f, group, pin)
+                  require(len(items) == len(expected[group]))
+                  require({e["sha"] for e in items.values()} == set(expected[group]))
+                  for name, entry in items.items():
+                      require(entry["mode"] == "100644" and entry["type"] == "blob")
+                      require(re.fullmatch(r"[a-zA-Z0-9-]+\.json",name))
+                      require(entry["size"] == expected[group][entry["sha"]])
+                      plan.append((group, name, entry))
+              return plan
+
+          try:
+              reason = "Public snapshot metadata or seven-blob inventory mismatch"
+              plan = collect()
+          except Exception:
+              raise SystemExit("Public snapshot metadata unavailable or mismatched") from None
+
+          try:
+              checked = {}
+              for group, name, entry in plan:
+                  reason = "Public input hash, size or encoding mismatch"
+                  raw = read_blob(entry)
+                  reason = "Public input failed content, schema or restrictions screen"
+                  doc = json.loads(raw, object_pairs_hook=unique)
+                  screen(doc)
+                  if group == "raw":
+                      require(set(doc) == {"signature","source","commitment","transaction"})
+                      require(doc["commitment"] == "finalized" and doc["signature"]+".json" == name)
+                  else:
+                      require(doc["id"]+".json" == name and isinstance(doc["removals"],list))
+                  checked[group, name] = raw
+              for (group, name), raw in checked.items():
+                  save(Path(os.environ["SEALED"]) / group / name, raw)
+          except Exception:
+              raise SystemExit("Public input unavailable or rejected before mounting") from None
+          PY
+          } | python3 -I -S -B -
+          status=0
+          timeout -k 10s 12m docker run --rm --init --name "$name" --pull=never \
+            --network=none --read-only --user "$(id -u):$(id -g)" --cap-drop=ALL \
+            --security-opt=no-new-privileges --log-driver=none --pids-limit=512 --cpus=2 \
+            --memory=5g --memory-swap=5g --shm-size=512m --ulimit core=0 \
+            --tmpfs "/work:rw,exec,nosuid,nodev,size=3g,uid=$(id -u),gid=$(id -g)" \
+            --tmpfs /tmp:rw,nosuid,nodev,size=256m --workdir /work \
+            --mount "type=bind,src=$RUNNER_TEMP/full-source,dst=/src,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/tools,dst=/tools,readonly" \
+            --mount "type=bind,src=$SEALED,dst=/recordings,readonly" \
+            --entrypoint /usr/bin/env "$PW_IMAGE" \
+            -i PATH=/tools/bin:/usr/local/bin:/usr/bin:/bin HOME=/work/home CI=1 TZ=UTC \
+            NEXT_TELEMETRY_DISABLED=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+            PLAYWRIGHT_BROWSERS_PATH=/ms-playwright /bin/bash /src/ci/full.sh 1.66.1 \
+            >/dev/null 2>&1 || status=$?
+          case "$status" in
+            0) echo "Six historical tests, production build, typecheck and 72 browser cases passed" ;;
+            21) echo "::error::Input mount or Node runtime failed" ;;
+            22) echo "::error::Historical assertions or identity check failed" ;;
+            23) echo "::error::Offline store, pnpm or Playwright verification failed" ;;
+            24) echo "::error::Next production build failed" ;;
+            25) echo "::error::TypeScript check failed" ;;
+            26) echo "::error::Browser tests or local server failed" ;;
+            27) echo "::error::Browser identities or coverage incomplete" ;;
+            124) echo "::error::Integration deadline reached" ;;
+            *) echo "::error::Guest setup or execution failed" ;;
+          esac
+          exit "$status"
